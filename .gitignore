@@ -6,7 +6,7 @@ __pycache__/
 venv/
 
 # GWOSC download cache created by the demo
-data/
+/data/
 /demo_gw150914.png
 
 # Editor

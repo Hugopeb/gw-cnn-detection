@@ -1,12 +1,16 @@
 # Gravitational-wave detection with a 1D CNN
 
-A convolutional network that spots binary-black-hole mergers directly in raw LIGO strain —
-no template bank, no matched filtering. It reads 2 s of whitened data from both detectors
-(Hanford and Livingston) and returns a single number.
+This is a convolutional network that finds binary-black-hole mergers in raw LIGO strain,
+without a template bank and without matched filtering. It takes two seconds of whitened
+data from Hanford and Livingston and returns a single number.
 
-Trained on real O1+O2 detector noise with injected waveforms, thresholded at **12 false
-alarms per year**, it recovers **7 of the 10** binary-black-hole events in the GWTC-1
-catalogue — including GW150914, the first direct detection ever made.
+I trained it on real detector noise from the O1 and O2 observing runs with simulated
+waveforms injected into it. Thresholded at twelve false alarms per year, it recovers seven
+of the ten binary-black-hole events in the GWTC-1 catalogue, GW150914 among them.
+
+The parts I find most worth reading are the two failure analyses: [why the first version of
+the dataset produced a network that looked good and detected badly](#why-the-first-version-didnt-work),
+and [what the three missed events have in common](#the-three-it-misses).
 
 ## See it work
 
@@ -17,10 +21,10 @@ pip install -r requirements.txt
 PYTHONPATH=src python demo.py
 ```
 
-The demo downloads 64 s of public strain around GW150914 straight from
-[GWOSC](https://gwosc.org), conditions it exactly as the network was trained, slides a 2 s
-window across the event and scores every position. Runs on CPU in about two minutes, most
-of it spent downloading.
+The demo pulls 64 seconds of public strain around GW150914 from [GWOSC](https://gwosc.org),
+conditions it exactly as the network was trained, then slides a two-second window across
+the event and scores every position. It runs on CPU in about two minutes, nearly all of it
+download time.
 
 ```
 peak logit       35.19
@@ -30,61 +34,67 @@ verdict          DETECTED  (5.1x the threshold)
 
 ![GW150914 detection](results/figures/demo_gw150914.png)
 
-The top panel is the whitened strain: the chirp is visible by eye in both detectors around
-t = 0. The bottom panel is the network output as the window slides.
+The chirp is visible by eye in the top panel, in both detectors, just before t = 0. The
+bottom panel is the network's output as the window slides across it.
 
-**Why two peaks?** During training the merger was always placed 1.6–1.9 s into the 2 s
-window — that is, close to the trailing edge — and time-reversal augmentation was applied
-with probability 0.5, mirroring that to the leading edge. So the network learned to expect
-the chirp near *an edge*, never in the middle. It fires when the window is positioned to
-put the merger there (±0.8 s) and goes firmly negative when the merger sits dead centre.
-The consequence is that this model detects well but localises coarsely: the peak position
-is not a merger-time estimate.
+The two symmetric peaks are not an artefact. During training the merger was always placed
+1.6–1.9 s into the 2 s window — close to the trailing edge — and time-reversal augmentation
+was applied with probability 0.5, which mirrors that to the leading edge. The network
+therefore learned to expect a chirp near *an* edge and never saw one in the middle. It
+fires when the window is positioned to put the merger there, and goes firmly negative when
+the merger sits dead centre. The practical consequence is worth stating plainly: this model
+detects well but localises coarsely, and the position of the peak should not be read as an
+estimate of the merger time.
 
 ## The data
 
-| | |
-|---|---|
-| Source | Real LIGO strain, O1 + O2, from GWOSC — not simulated Gaussian noise |
-| Detectors | H1 + L1, both channels fed to the network |
-| Window | 2 s at 4096 Hz → input shape `(2, 8192)` |
-| Conditioning | Whitened with the segment's own Welch PSD, then bandpassed 30–512 Hz |
-| Signals | IMRPhenomD binary-black-hole waveforms, 5–95 M☉, isotropic sky position |
-| SNR | Triangular distribution over [4, 20], mode 5 — weighted towards hard cases |
-| Held out | The 10 GWTC-1 events are excluded from training and used only for evaluation |
+Everything the network sees is real detector noise, not a Gaussian simulation. That matters
+more than it sounds: LIGO noise is full of transient artefacts, and a network trained on
+synthetic noise learns a much easier problem than the real one.
 
-![Anatomy of a training sample](results/figures/sample_anatomy.png)
+Each sample is two seconds sampled at 4096 Hz from both detectors, so the input is shaped
+`(2, 8192)`. Conditioning is whitening against the segment's own Welch PSD followed by a
+30–512 Hz bandpass. Signals are IMRPhenomD binary-black-hole waveforms with component
+masses between 5 and 95 M☉, projected through each detector's antenna pattern from an
+isotropically sampled sky position. Injected SNR follows a triangular distribution over
+[4, 20] peaking at 5, which deliberately loads the training set with hard, quiet examples.
 
-## The interesting part: why the first version didn't work
+The ten GWTC-1 events are excluded from the training data and used only for evaluation.
 
-The obvious way to build this dataset is two classes: *signal in both detectors* versus
-*noise in both*. That version reached a high validation AUC and was still a bad detector,
-for a reason that only shows up when you look at what scores highest in pure noise.
+## Why the first version didn't work
 
-The loudest false alarms were **glitches in a single detector**. One scored 92.85 with
-`max|H1| = 55.4` and `max|L1| = 1.8` — a violent transient in Hanford, nothing in
-Livingston. A real gravitational wave must appear in *both* detectors; a single-detector
-transient is exactly what coincidence is supposed to reject. But nothing in that training
-set ever taught the network so. With only "loud in both" and "quiet in both" to separate,
-the shortcut *loud = signal* fits the training data perfectly and generalises badly. The
-network never had to learn coincidence, so it didn't.
+The obvious way to build this dataset is with two classes: signal present in both
+detectors, versus noise in both. That version reached a validation AUC of 0.98 and was
+still a poor detector, for a reason that only becomes visible when you look at what scores
+highest on pure noise.
 
-The fix was to add the missing class: a **chirp injected into one detector only**, pure
-noise in the other, labelled negative. The task stays binary; the composition becomes
-50 % signal / 25 % noise / 25 % single-detector glitch. No change to the architecture, the
-optimiser, or the training loop.
+The loudest false alarms were all **glitches in a single detector**. One scored 92.85, with
+`max|H1| = 55.4` against `max|L1| = 1.8`: a violent transient in Hanford and essentially
+nothing in Livingston. A real gravitational wave has to appear in both detectors, so a
+single-detector transient is exactly what coincidence between them is supposed to throw
+away. But nothing in that training set ever taught the network as much. Given only "loud in
+both" and "quiet in both" to tell apart, the shortcut *loud means signal* separates the
+training data perfectly, and the network had no reason to learn anything better.
 
-Result: **`glitch_rejection_rate = 1.00`** — every single-detector glitch in the test set
-correctly rejected, and a background tail clean enough to set a usable threshold.
+So the fix was to supply the missing case: a chirp injected into **one detector only**, with
+pure noise in the other, labelled negative. The task stays binary, and the composition
+becomes 50 % signal, 25 % noise, 25 % single-detector glitch. Nothing about the
+architecture, the optimiser or the training loop changed.
+
+![Anatomy of the three sample types](results/figures/sample_anatomy.png)
+
+The result is a `glitch_rejection_rate` of **1.00** — every single-detector glitch in the
+test set rejected — and a background tail clean enough to set a usable threshold on.
 
 ## Results
 
-The threshold is calibrated on the background split so that the false-alarm rate is
-12/year (about one per month). That rate is rarer than 50 h of background samples
-directly, so the background is extended with **time-slides**: re-pairing `H1[i]` with
-`L1[(i+k)]` over 150 non-physical offsets manufactures accidental coincidences and
-multiplies the effective background by ~150 (≈0.86 years). The threshold is then read off
-the empirical tail instead of extrapolated. This is standard practice in LIGO searches.
+The threshold is calibrated on held-out background so that the false-alarm rate comes out
+at 12 per year, roughly one a month. That rate is rarer than 50 hours of background can
+sample directly, so the background is extended with **time-slides**: pairing `H1[i]` with
+`L1[(i+k)]` across 150 non-physical offsets manufactures accidental coincidences and
+multiplies the effective background by about 150, to ≈0.86 years. The threshold is then
+read straight off the empirical tail rather than extrapolated out of it. This is standard
+practice in LIGO searches.
 
 | | |
 |---|---|
@@ -94,87 +104,128 @@ the empirical tail instead of extrapolated. This is standard practice in LIGO se
 | Single-detector glitch rejection | 1.00 |
 | GWTC-1 events recovered | **7 / 10** |
 
-An event counts as detected when its peak logit exceeds z\*. Efficiency is measured over
-the full injected SNR range [1, 20], which includes signals too weak for any method to
-find; the per-bucket breakdown below is the honest way to read it.
-
-![Efficiency vs SNR](results/figures/efficiency_vs_snr.png)
+An event counts as detected when its peak logit clears z\*. The efficiency figure is
+measured across the whole injected SNR range [1, 20], which includes signals far too weak
+for any method to find, so the per-bucket breakdown is the more honest way to read it:
 
 | Injected SNR | [4,6) | [6,8) | [8,10) | [10,15) | [15,20) |
 |---|---|---|---|---|---|
 | Recall | 0.8 % | 8.5 % | 30.7 % | 71.9 % | 89.2 % |
 
+![Efficiency vs SNR](results/figures/efficiency_vs_snr.png)
+
 ![GWTC-1 events](results/figures/gwtc1_scatter.png)
 
-## The three it misses, and why
+## The three it misses
 
-GW151012, GW151226 and GW170818 fall below threshold. The reason is not the spin and not
-bad luck — it is **chirp mass**, and it is measurable. Fitting a logistic model to the
-5 000 test signals gives
+GW151012, GW151226 and GW170818 fall below threshold. They fail for two quite different
+reasons, and separating them says more about the model than the headline number does.
+
+### GW170818: a real event that coincidence throws away
+
+GW170818 arrived almost entirely in Livingston. The strain speaks for itself — the chirp is
+plainly there in L1 and indistinguishable from noise in H1, with GW150914 below for
+comparison:
+
+![GW170818 against GW150914](results/figures/gw170818_strain.png)
+
+To this network that is, structurally, a single-detector transient: loud in one channel,
+nothing in the other. Which is precisely the pattern it was taught to reject. The same
+mechanism that fixed the false-alarm problem also rejects this real event, and the two are
+not separable — a coincidence requirement cannot distinguish a genuine signal that only one
+detector saw from a glitch that only one detector saw. It is a real limitation of the
+two-detector approach, and the honest answer to it is a third detector: Virgo also observed
+GW170818, which is how the LIGO–Virgo analysis recovered it.
+
+### GW151012 and GW151226: SNR and chirp mass
+
+The other two are ordinary threshold misses. GW151012 has a network SNR of 10.0, the lowest
+of the ten and close to the bottom of the range the network was trained on. GW151226 has
+the lightest chirp mass of the three at 9.7 M☉ in the detector frame.
+
+Detectability turns out to depend on both quantities together, and the dependence is
+measurable. Fitting a logistic model to the 5 000 test signals gives
 
 ```
 log-odds(detection) = 0.494 * SNR + 1.427 * ln(M_chirp)
 ```
 
 Adding the mass term drops the log-loss from 1801 to 1669, so it carries real information.
-The iso-efficiency contours are diagonal: **halving the chirp mass costs roughly 2 units of
-SNR.** Lighter systems chirp for longer at lower amplitude, and less of that signal lands
-in the 30–512 Hz band the network sees.
+The iso-efficiency contours run diagonally: **halving the chirp mass costs roughly two units
+of SNR.** Lighter systems chirp for longer at lower amplitude, and less of that signal ends
+up inside the 30–512 Hz band the network is given.
 
 Two real events make the trade-off concrete. GW170608 has a *lighter* chirp mass than
-GW151226 (8.5 vs 9.7 M☉ in the detector frame) and is detected — because it arrives with
-1.9 more units of SNR. The model predicts 5.7 detections out of 10 with a 90 % interval of
-3–8; the observed 7 sits comfortably inside it. There is no anomaly to explain.
+GW151226 — 8.5 against 9.7 M☉ — and is detected anyway, because it arrives with 1.9 more
+units of SNR. Taking the fitted model at face value, it predicts 5.7 detections out of ten
+with a 90 % interval of 3 to 8; seven were observed. There is no anomaly here to explain.
 
 ![Efficiency across SNR and chirp mass](results/figures/efficiency_2d.png)
 
+One thing this does suggest as an experiment. The training prior samples component masses
+uniformly in [5, 95] M☉, which leaves the low-chirp-mass rows thinly covered — 155
+injections in the cell GW151226 falls into, against more than a thousand in the
+best-covered cells:
+
+![Training coverage](results/figures/train_coverage.png)
+
+I would not read that as the cause of the miss, and the same figure shows why: GW170608 sits
+in an even thinner cell, 126 injections, and is detected. Sample count and physical
+difficulty are confounded along the mass axis — light systems are both rarer in this prior
+and intrinsically harder — and this data cannot separate them. **The way to find out is to
+retrain with a prior that samples low chirp masses more heavily and see whether the light
+rows improve.** That is the obvious next experiment and it has not been run.
+
 ## Architecture and training
 
-Four blocks of `Conv1D → BatchNorm → ReLU → MaxPool` (32/64/128/256 filters, kernels
-16/8/8/8), then two fully connected layers to a single logit. ~1.4 M parameters, adapted to
-this binary two-detector task from the four-class network of Qiu et al. (2023). AdamW with
-cosine warm restarts, dropout 0.3, time-reversal augmentation at p = 0.5,
-`BCEWithLogitsLoss`.
+Four blocks of `Conv1D → BatchNorm → ReLU → MaxPool` with 32/64/128/256 filters and kernels
+of 16/8/8/8, then two fully connected layers down to a single logit — about 1.4 M
+parameters. It is adapted from the four-class network of Qiu et al. (2023) to this binary,
+two-detector problem. AdamW with cosine warm restarts, dropout 0.3, time-reversal
+augmentation at p = 0.5, `BCEWithLogitsLoss`.
 
-Trained on an NVIDIA T4 at [CESGA](https://www.cesga.es) under Slurm; the job scripts for
-the full pipeline (dataset generation, merge and validation, training, evaluation) are in
-[`slurm/`](slurm/).
+Training ran on an NVIDIA T4 at [CESGA](https://www.cesga.es) under Slurm. The job scripts
+for the whole pipeline — dataset generation, merge and validation, training, evaluation —
+are in [`slurm/`](slurm/).
 
 ## Layout
 
 ```
 demo.py            Detect GW150914 from GWOSC (start here)
-src/tfg_gw/        The pipeline: strain fetching, waveforms, injection,
+src/tfg_gw/        The pipeline: strain fetching, waveform generation, injection,
                    conditioning, dataset assembly, model, training, evaluation
-tools/             Dataset merge and 16-check dataset validation
-tests/             105 unit tests, no network or GPU access required
+tools/             Dataset merge, and a 16-check dataset validation suite
+tests/             105 unit tests; no network access or GPU required
+scripts/           The code that produces every figure in this README
 checkpoint/        Trained weights (16 MB)
-results/           Evaluation summaries as JSON, plus the figures above
+results/           Evaluation summaries as JSON, the per-sample score dumps
+                   the analysis above is built on, and the figures
 slurm/             Job scripts for the HPC pipeline
 ```
 
-Run the tests with:
-
 ```bash
-PYTHONPATH=src python -m pytest tests/
+PYTHONPATH=src python -m pytest tests/      # 105 passed
+PYTHONPATH=src python scripts/plot_efficiency_2d.py
 ```
 
-`requirements.txt` pins the versions used; `requirements.lock.txt` is the exact frozen
+`requirements.txt` pins the versions used. `requirements.lock.txt` is the exact frozen
 environment, including the CUDA build of PyTorch.
 
 ## Scope and limitations
 
-Deliberately narrow, so that every piece could be validated end to end:
+The scope was kept deliberately narrow so that every stage could be validated end to end:
 
-- **Binary black holes only** — no neutron-star mergers, which need tidal waveforms and a
-  longer window.
-- **O1 and O2** — the runs containing the ten classic GWTC-1 events.
-- **Two detectors** — no Virgo.
-- **No matched-filter baseline.** The network is evaluated on its own terms (efficiency at
-  fixed false-alarm rate, real-event recovery), not against the production LIGO pipelines.
+- **Binary black holes only.** Neutron-star mergers need tidal waveforms and a longer
+  window.
+- **O1 and O2**, the runs containing the ten classic GWTC-1 events.
+- **Two detectors.** No Virgo — with the consequence for GW170818 described above.
+- **No matched-filter baseline.** The network is evaluated on its own terms, by efficiency
+  at a fixed false-alarm rate and by real-event recovery, not against the production LIGO
+  pipelines.
 - **CAT1 data-quality vetoes only.** Stricter vetoes would remove more of the glitches that
   survive into the background.
-- Detection is by score amplitude; as shown above, merger-time localisation is coarse.
+- Detection is by score amplitude alone; as shown in the demo, merger-time localisation is
+  coarse.
 
 ## Data credits and licence
 
@@ -184,9 +235,10 @@ the U.S. National Science Foundation.
 
 - Abbott et al., *Observation of Gravitational Waves from a Binary Black Hole Merger*,
   PRL 116, 061102 (2016)
-- Abbott et al., *GWTC-1: A Gravitational-Wave Transient Catalog*, PRX 9, 031040 (2019)
+- Abbott et al., *GWTC-1: A Gravitational-Wave Transient Catalog of Compact Binary Mergers*,
+  PRX 9, 031040 (2019)
 - Qiu et al., *Deep learning detection of gravitational waves from neutron star–black hole
-  mergers* (2023) — the architecture this network is adapted from
+  mergers* (2023), the architecture this network is adapted from
 
-Code released under the MIT licence (see [`LICENSE`](LICENSE)). Built as an undergraduate
-final-year project in physics.
+Code released under the MIT licence — see [`LICENSE`](LICENSE). Written as an undergraduate
+final-year physics project.
