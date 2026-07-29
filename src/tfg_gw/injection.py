@@ -1,6 +1,6 @@
 """Project BBH waveforms through detector antenna patterns, rescale to target SNR, inject.
 
-V1 (single-detector L1) workflow per signal sample (see decision 002):
+V1 (single-detector L1) workflow per signal sample:
   1. Sample intrinsic (m1, m2) and extrinsic (ra, dec, psi, iota) parameters.
   2. Generate h_plus, h_cross at a reference distance via IMRPhenomD.
   3. Project through the L1 antenna pattern at the sample GPS time.
@@ -9,7 +9,7 @@ V1 (single-detector L1) workflow per signal sample (see decision 002):
   6. Place the merger peak at t_peak in [1.6, 1.9] s; pad with zeros outside.
   7. Add to the (unwhitened) noise segment.
 
-V2 (two-detector H1+L1, decision 010) extends step 3-5 to iterate over
+V2 (two-detector H1+L1) extends steps 3-5 to iterate over
 ``DETECTORS`` and rescale by a single network factor:
 
   3'. For each detector d: project (h+, h×) through F+_d, F×_d at gps_time and
@@ -91,7 +91,7 @@ def project_to_detectors(
 
     Returns ``{detector: h_d}`` where each ``h_d = F+_d · h_plus + F×_d · h_cross``.
     Same source ⇒ same (h+, h×); per-detector difference comes from F+, F× alone
-    here. The light-travel offset Δt_d (decision 010 Q4) is applied later by
+    here. The light-travel offset Δt_d is applied later by
     `place_signal_in_window` via `time_delay_from_earth_center`, **not** here.
     """
     return {
@@ -109,7 +109,7 @@ def time_delay_from_earth_center(
     H1↔L1 baseline divided by c). v2 uses this to align each per-detector
     waveform window so the merger arrives at peak_time_s_geo + Δt_d in the
     detector's window — same source, two consistent strains, the network learns
-    the coincidence prior from the relative offset (decision 010 Q2/Q4).
+    the coincidence prior from the relative offset.
     """
     return float(
         _get_detector(detector).time_delay_from_earth_center(ra, dec, gps_time)
@@ -202,7 +202,7 @@ def compute_network_snr(
     """Network SNR ρ_net = sqrt(Σ_d ρ_d²) across the given detectors.
 
     Each ρ_d is computed by `compute_optimal_snr` against `per_detector_psds[d]`.
-    Used by v2's single-rescale rule (decision 010 Q1): scale = ρ_target / ρ_net,raw,
+    Used by v2's single-rescale rule: scale = ρ_target / ρ_net,raw,
     applied to **both** channels so the relative ρ_H1/ρ_L1 — which encodes sky
     location and antenna asymmetry — is preserved.
 

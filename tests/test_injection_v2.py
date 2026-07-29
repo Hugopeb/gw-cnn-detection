@@ -1,6 +1,6 @@
 """Unit tests for the v2 multi-detector pieces in tfg_gw.injection.
 
-Covers (decision 010):
+Covers:
   * `_get_detector` cache.
   * `project_polarizations(..., detector=...)` back-compat default.
   * `project_to_detectors` per-detector projection dict.

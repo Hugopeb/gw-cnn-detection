@@ -18,7 +18,7 @@ def _fake_sample(seed: int = 0) -> np.ndarray:
 
 
 def _fake_psd_context(seed: int = 0, seconds: float = 128.0) -> np.ndarray:
-    """Long synthetic noise used as PSD context (decision 003.9: 128 s sub-chunk)."""
+    """Long synthetic noise used as PSD context."""
     rng = np.random.default_rng(seed)
     return rng.standard_normal(int(seconds * SAMPLE_RATE)) * 1e-21
 
@@ -117,7 +117,7 @@ def test_estimate_psd_target_length_matches_rfft_grid():
 
 
 def test_place_signal_aligns_internal_peak_to_peak_time():
-    """Regression for decision 003.12 (place_signal_in_window peak alignment).
+    """Regression: place_signal_in_window peak alignment.
 
     pycbc.get_td_waveform returns a long array (~16 s for BBH at f_lower=20 Hz) where
     the merger peak sits in the middle and ~5 s of decayed ringdown trails after it.
@@ -144,7 +144,7 @@ def test_place_signal_aligns_internal_peak_to_peak_time():
 
 
 def test_chunk_then_slice_handles_nonstationary_strain():
-    """Regression for decision 003.11 (whiten the full sub-chunk, then slice).
+    """Regression: whiten the full sub-chunk, then slice.
 
     Real LIGO strain is non-stationary on minute scales (calibration drift, seismic floor).
     A 2 s slice cut from such a chunk is not periodic at its boundaries — slice-then-whiten

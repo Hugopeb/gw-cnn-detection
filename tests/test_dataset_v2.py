@@ -130,7 +130,7 @@ def test_build_background_split_shape(stub_fetch):
     out = dataset.build_background_split(rng, segments, n_samples=8)
     assert out["strain"].shape == (8, N_DETECTORS, SAMPLES_PER_WINDOW)
     assert (out["label"] == 0).all()
-    assert (out["kind"] == 0).all()  # background is 100% pure noise (decision 013)
+    assert (out["kind"] == 0).all()  # background is 100% pure noise
     # Background params are NaN-filled except gps_chunk_start.
     assert np.all(np.isfinite(out["params"]["gps_chunk_start"]))
     assert np.all(np.isnan(out["params"]["m1"]))

@@ -2,7 +2,7 @@
 
 Covers:
   * `intersect_segments` — two-pointer sweep used to build the H1∩L1 pool
-    (decision 010). Edge cases: partial overlap, disjoint, nested, empty,
+. Edge cases: partial overlap, disjoint, nested, empty,
     touching boundaries, identity.
   * `build_good_segments` — single-detector branch reproduces v1 semantics;
     multi-detector branch reduces by pairwise intersection. Network is

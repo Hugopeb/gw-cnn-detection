@@ -1,4 +1,4 @@
-"""Dataset-generation constants from decision 002_dataset_spec.
+"""Dataset-generation constants.
 
 Single source of truth. Any code that needs a number from the spec imports it from here.
 """
@@ -24,7 +24,7 @@ STRAIN_CACHE_DIR = DATA_DIR / "strain_cache"
 DATASET_PATH = DATA_DIR / "dataset.h5"
 
 # ────────────────────────────────────────────────────────────────────────────
-# Noise source — O1 + O2 H1 + L1 coincident @ 4096 Hz (decision 010, v2)
+# Noise source — O1 + O2 H1 + L1 coincident @ 4096 Hz
 # ────────────────────────────────────────────────────────────────────────────
 
 # v2 = coincident H1+L1 pool. The first detector is the v1 historical default;
@@ -84,7 +84,7 @@ BANDPASS_LOW = 30.0    # Hz
 BANDPASS_HIGH = 512.0  # Hz
 TUKEY_ALPHA = 0.08
 
-# Sub-chunk strategy (decision 003.9): one Welch PSD per sub-chunk, K samples extracted
+# Sub-chunk strategy: one Welch PSD per sub-chunk, K samples extracted
 # from within the sub-chunk (amortizes PSD cost while keeping PSD locality).
 SUBCHUNK_DURATION = 128.0       # seconds — fetched+PSD'd per unit
 SAMPLES_PER_SUBCHUNK = 32       # K — how many dataset samples share one sub-chunk PSD
@@ -109,14 +109,14 @@ SNR_TEST_HIGH = 20.0
 N_TRAIN = 50_000
 N_VAL = 5_000
 N_TEST_SYNTHETIC = 10_000
-# Per-split sample mix (v3, decision 013). Positives fixed at 50% to keep the
+# Per-split sample mix. Positives fixed at 50% to keep the
 # operating point comparable with v2; the negative half is split between plain
 # noise and single-detector glitch negatives. The noise fraction is derived in
 # build_split (n - n_signal - n_glitch), never stored, so it cannot desync.
 SIGNAL_FRACTION = 0.5   # signal samples per split
 GLITCH_FRACTION = 0.25  # single-detector CBC-chirp glitch negatives per split
 
-# Background split (decision 005): ~50 h of H1+L1 coincident noise, noise-only, disjoint
+# Background split: ~50 h of H1+L1 coincident noise, noise-only, disjoint
 # from other splits. 50 h × 3600 s / 2 s per window = 90 000 samples.
 BACKGROUND_DURATION_S = 50.0 * 3600.0
 N_BACKGROUND = int(BACKGROUND_DURATION_S / WINDOW_DURATION)  # 90 000
@@ -134,7 +134,7 @@ DEFAULT_SEED = 20260424  # YYYYMMDD — change only for a reproduction study
 PARAMS_DTYPE = np.dtype([
     ("m1", "f4"),                # primary mass, solar
     ("m2", "f4"),                # secondary mass, solar
-    ("rho_opt", "f4"),           # target NETWORK SNR ρ_net (decision 010 Q1) — NOT the matched-filter SNR commonly called ρ_opt in GW literature
+    ("rho_opt", "f4"),           # target NETWORK SNR ρ_net — NOT the matched-filter SNR commonly called ρ_opt in GW literature
     ("rho_h1", "f4"),            # achieved per-detector ρ_H1 after rescale
     ("rho_l1", "f4"),            # achieved per-detector ρ_L1 after rescale
     ("d_eff_h1", "f4"),          # effective distance H1, Mpc
@@ -149,7 +149,7 @@ PARAMS_DTYPE = np.dtype([
 DATASET_VERSION = "3.0"  # v3: adds per-split `kind` dataset + single-detector glitch negatives
 
 # ────────────────────────────────────────────────────────────────────────────
-# Sample provenance — stored per split alongside `label` (v3, decision 013).
+# Sample provenance — stored per split alongside `label`.
 # `label == (kind == KIND_SIGNAL)` holds by construction.
 # ────────────────────────────────────────────────────────────────────────────
 

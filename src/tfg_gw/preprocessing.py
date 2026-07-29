@@ -35,7 +35,7 @@ def estimate_psd(
     interpolated onto the rFFT grid of the input strain — preserving legacy behavior used by
     tests where input length matches whitening length.
 
-    See decision 003.9 (hybrid sub-chunk PSD) and 003.10 (grid matching).
+    The PSD is estimated once per sub-chunk and interpolated onto the whitening grid.
     """
     ts = TimeSeries(strain, sample_rate=sample_rate)
     psd = ts.psd(fftlength=PSD_FFTLENGTH, overlap=PSD_OVERLAP, method="welch")
@@ -66,7 +66,7 @@ def whiten(strain: np.ndarray, psd: np.ndarray, sample_rate: int = SAMPLE_RATE) 
     has the estimated PSD. Returns a real array of the same length as input.
 
     If `len(psd) != rfft_len`, the PSD is interpolated onto the sample's rFFT grid assuming
-    a uniform [0, Nyquist] source grid (decision 003.10).
+    a uniform [0, Nyquist] source grid.
     """
     n = len(strain)
     windowed = strain * tukey(n, alpha=TUKEY_ALPHA)

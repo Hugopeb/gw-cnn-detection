@@ -48,7 +48,7 @@ KIND_NOISE, KIND_SIGNAL, KIND_GLITCH = 0, 1, 2
 O1_GPS = (1126051217, 1137254417)
 O2_GPS = (1164556817, 1187733618)
 
-# GWTC-1 BBH events to exclude from training pool (decision 005 §recovery test).
+# GWTC-1 BBH events to exclude from training pool.
 # Source: src/tfg_gw/catalog.py.
 GWTC1_BBH_GPS = {
     "GW150914": 1126259462.4, "GW151012": 1128678900.4, "GW151226": 1135136350.6,
@@ -151,7 +151,7 @@ def check_labels(splits: dict[str, dict | None]) -> CheckResult:
                 issues.append(f"{name} has {n1} label=1 samples (expected 0)")
         elif name == "test_real":
             # test_real is 100% positive by design (GWTC-1 events); the ~50/50
-            # ratio check does not apply to it (K5 / F4.1.1).
+            # ratio check does not apply to it.
             pass
         else:
             if abs(ratio_1 - 0.5) > 0.05:
@@ -787,7 +787,7 @@ def check_test_real_integrity(splits: dict[str, dict | None]) -> CheckResult:
 def check_network_snr_consistency(splits: dict[str, dict | None]) -> CheckResult:
     """v2-only: verify ρ_opt² ≈ ρ_H1² + ρ_L1² across all signals (numerical sanity).
 
-    The dataset reports ρ_opt as the network SNR target (decision 010 Q1) and
+    The dataset reports ρ_opt as the network SNR target and
     populates ρ_H1, ρ_L1 as the per-detector projections. Their relation is
     fixed by the matched-filter formula: ρ_net² = Σ_d ρ_d². A 5% relative
     tolerance covers the float32 round-trip (the actual residual is usually

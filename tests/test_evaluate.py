@@ -212,7 +212,7 @@ def test_load_test_metadata_falls_back_to_label_pre_v3(tmp_path):
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# F1 regression — sliding-window Δt centred on geocentre (audit 011)
+# F1 regression — sliding-window Δt centred on geocentre
 # ────────────────────────────────────────────────────────────────────────────
 
 

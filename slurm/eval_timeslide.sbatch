@@ -5,7 +5,7 @@
 # Estimates the background with K channel-reassignment time-slides
 # (H1[i] paired with L1[(i+k)%N]) instead of the aligned background, to collapse
 # the GPD tail extrapolation and stabilise the FAR=12/yr operating point across
-# seeds (see wiki/concepts/false_alarm_rate.md, decision 013).
+# seeds.
 #
 # At K=150 over a 90 K-window background this is ~13.5 M forward passes — heavier
 # than a normal eval, hence the longer wall-clock. The two channel arrays (~6 GB

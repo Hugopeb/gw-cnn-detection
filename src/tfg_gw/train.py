@@ -1,4 +1,4 @@
-"""CNN training loop — decisions 004 (architecture + hyperparams) and 006 (infra).
+"""CNN training loop.
 
 Usage
 -----
@@ -285,7 +285,7 @@ def train(cfg: TrainConfig) -> Path:
 
 
 def parse_args() -> TrainConfig:
-    p = argparse.ArgumentParser(description="Train Qiu-2s binary CNN (decision 004).")
+    p = argparse.ArgumentParser(description="Train Qiu-2s binary CNN.")
     p.add_argument("--dataset", required=True, help="Path to dataset.h5 from build_dataset.py")
     p.add_argument("--run-name", default="tfg_v1")
     p.add_argument("--epochs", type=int, default=50)

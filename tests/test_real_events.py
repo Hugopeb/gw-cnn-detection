@@ -1,6 +1,6 @@
-"""Regression tests for real_events.build_real_events_split (audit 011 F2).
+"""Regression tests for real_events.build_real_events_split.
 
-Verifies that the GWTC-1 sliding-window split is built following decision §003.11
+Verifies that the GWTC-1 sliding-window split is built following the same
 (condition the full PSD context, then slice) — symmetric with evaluate._slide_event.
 """
 from __future__ import annotations

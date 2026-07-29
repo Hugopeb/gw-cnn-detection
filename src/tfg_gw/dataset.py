@@ -1,6 +1,6 @@
 """Orchestrator: generate all splits and write the HDF5 file (v2 multi-detector).
 
-Per decisions 003.9, 003.11 (v1) and 010 (v2 H1+L1 coincidence):
+Sampling strategy:
   • Sub-chunks of SUBCHUNK_DURATION seconds are drawn GPS-uniform from the precomputed
     H1∩L1 CBC_CAT1 good-segments list.
   • For each accepted sub-chunk we fetch the **same** GPS interval on every detector
@@ -10,18 +10,17 @@ Per decisions 003.9, 003.11 (v1) and 010 (v2 H1+L1 coincidence):
   • K = SAMPLES_PER_SUBCHUNK dataset samples are sliced from the conditioned chunks at
     the same offsets, inside SUBCHUNK_EDGE_BUFFER margin.
 
-Each sample (per decision 010 Q1):
+Each sample:
   • noise-only: per-detector slice from each conditioned chunk → labelled 0
   • signal:     same waveform projected into every detector with its own F+, F× and
-                its own light-travel offset Δt_d (decision 010 Q4); placed in each
+                its own light-travel offset Δt_d; placed in each
                 detector's window with merger at peak_time_s_geo + Δt_d; rescaled by a
                 **single** factor scale = ρ_target / ρ_net,raw applied to every channel
                 so the physical ρ_H1/ρ_L1 ratio is preserved; conditioned independently
                 per detector and summed onto each detector's noise window.
 
-The HDF5 strain layout is `(N, n_detectors, SAMPLES_PER_WINDOW)`. Background split
-(decision 005) is noise-only and drawn from a disjoint reserved pool — also per
-detector.
+The HDF5 strain layout is `(N, n_detectors, SAMPLES_PER_WINDOW)`. The background split is
+noise-only and drawn from a disjoint reserved pool, also per detector.
 """
 from __future__ import annotations
 
@@ -88,7 +87,7 @@ def _iter_noise_chunks(
 
     A sub-chunk is accepted only if **every** detector in DETECTORS fetches without
     error and contains no NaN. Each detector's chunk is whitened + bandpassed
-    independently against its own PSD (decision 003.11 per channel). The chunk-native
+    independently against its own PSD. The chunk-native
     PSD is yielded unchanged so signal builders can reuse it for SNR computation and
     for whitening scaled waveforms separately (linearity of whitening).
     """
@@ -154,7 +153,7 @@ def _build_signal_sample(
     already conditioned (sliced from a pre-whitened chunk per 003.11). One waveform +
     sky position is sampled, projected to every detector, time-shifted by Δt_d
     (light-travel from geocentre), placed in each window, and rescaled by a single
-    network factor (decision 010 Q1).
+    network factor.
     """
     m1, m2 = waveform.sample_bbh_masses(rng)
     extr = waveform.sample_extrinsic(rng)
@@ -227,7 +226,7 @@ def _build_glitch_sample(
     only (chosen uniformly from DETECTORS); the other detector keeps its pure
     conditioned noise window. Morphologically identical to a real signal in the loud
     channel — the hardest possible negative, forcing the network to learn the H1↔L1
-    coincidence veto instead of an amplitude shortcut (decision 013). The waveform is
+    coincidence veto instead of an amplitude shortcut. The waveform is
     rescaled so the loud detector's single-detector SNR equals ``target_snr_loud``.
     Labelled 0 / kind=KIND_GLITCH by the caller.
     """
@@ -328,7 +327,7 @@ def build_split(
     n_signal = int(split.n_samples * SIGNAL_FRACTION)
     n_glitch = int(split.n_samples * GLITCH_FRACTION)
     n_noise = split.n_samples - n_signal - n_glitch
-    # Ternary kind plan (v3, decision 013): signal / single-detector glitch / noise.
+    # Ternary kind plan: signal / single-detector glitch / noise.
     # One shuffle of one array keeps the master-rng consumption seed-coherent with
     # the signals/background partition. label is derived — never independently drawn.
     kind_plan = np.concatenate([
@@ -402,7 +401,7 @@ def build_background_split(
     segments: list[tuple[float, float]],
     n_samples: int = N_BACKGROUND,
 ) -> dict:
-    """Noise-only split drawn from a reserved, disjoint pool (decision 005)."""
+    """Noise-only split drawn from a reserved, disjoint pool."""
     strain_out = np.zeros(
         (n_samples, N_DETECTORS, SAMPLES_PER_WINDOW), dtype=np.float32,
     )
@@ -447,7 +446,7 @@ def write_hdf5(path: Path, splits_data: dict[str, dict], seed: int) -> None:
         f.attrs["detectors"] = list(DETECTORS)
         f.attrs["sample_rate"] = SAMPLE_RATE
         f.attrs["samples_per_window"] = SAMPLES_PER_WINDOW
-        f.attrs["snr_target_kind"] = "network"  # decision 010 Q1
+        f.attrs["snr_target_kind"] = "network"
         for name, data in splits_data.items():
             strain = data["strain"]
             if strain.ndim != 3 or strain.shape[1:] != (N_DETECTORS, SAMPLES_PER_WINDOW):
@@ -536,7 +535,7 @@ def build_full_dataset(
         # the whole list once with the master rng, and hand each split a private
         # contiguous slice. This is what guarantees train / val / test_synthetic
         # never share GPS strain — replacing the per-split independent GPS-uniform
-        # samplers that admitted ~3% partial overlap (audit 2026-05-05).
+        # samplers that admitted ~3% partial overlap.
         all_subchunks = strain.partition_into_subchunks(train_pool)
         rng.shuffle(all_subchunks)
 

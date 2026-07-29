@@ -32,7 +32,7 @@ REPO_ROOT="${REPO_ROOT:-$LUSTRE/TFG}"
 VENV="${VENV:-$REPO_ROOT/.venv}"
 export TFG_DATA_DIR="${TFG_DATA_DIR:-$LUSTRE/tfg_gw_data}"
 
-# $HOME quota guard (decision 006 §006.9): redirect astropy/local caches to $LUSTRE.
+# $HOME quota guard: redirect astropy/local caches to $LUSTRE.
 for d in .astropy .local; do
   src="$HOME/$d"; tgt="$LUSTRE/$d"
   if [ ! -L "$src" ]; then

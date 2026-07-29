@@ -58,7 +58,7 @@ class StrainHDF5Dataset(Dataset):
         if self.time_reversal_prob > 0.0 and torch.rand(1).item() < self.time_reversal_prob:
             # v2 (N, n_det, T): reverse along the time axis (last). v1 (N, T): same.
             # Reversing all detectors with a single flip preserves H1+L1 phase
-            # coherence (decision 010 Q3).
+            # coherence.
             x = np.ascontiguousarray(x[..., ::-1])
         # .clone() so the returned tensor owns its memory: torch.from_numpy aliases
         # self.strain on the non-reversed path, and an in-place op downstream would

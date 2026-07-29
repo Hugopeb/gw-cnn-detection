@@ -2,7 +2,7 @@
 
 Creates the `test_real` split by downloading a 2 s window centred on each event's peak
 on H1 and L1, applying the same whitening + bandpass pipeline as for synthetic samples,
-and stacking into the v2 (n_det, T) layout. Per decision 010 Q4 the alignment uses the
+and stacking into the v2 (n_det, T) layout. The alignment uses the
 geocentric event GPS for both detectors — the physical ~10 ms H1↔L1 offset already
 lives in the strain.
 """
@@ -59,7 +59,7 @@ def build_real_events_split() -> dict:
             arr = np.asarray(ts.value, dtype=np.float64)
             psd = preprocessing.estimate_psd(arr, target_length=SAMPLES_PER_WINDOW)
             # §003.11: condition the full sub-chunk before slicing — slicing first
-            # leaks spectral energy at the window edges (audit F2).
+            # leaks spectral energy at the window edges.
             conditioned_full = preprocessing.condition(arr, psd)
             win_start_gps = event.gps - target_peak_s
             win_start_idx = int(round((win_start_gps - ctx_start) * SAMPLE_RATE))

@@ -4,7 +4,7 @@
 #
 # Generates train + val + test_synthetic into dataset_signals.h5. Background is
 # launched as a separate job (build_dataset_background.sbatch) because the two
-# pools are disjoint by construction (decision 005) and a single 48 h wall is
+# pools are disjoint by construction and a single 48 h wall is
 # insufficient for the combined ~155 K samples (see cesga_state.md
 # 2026-04-27 incident).
 #
@@ -33,7 +33,7 @@ VENV="${VENV:-$REPO_ROOT/.venv}"
 export TFG_DATA_DIR="${TFG_DATA_DIR:-$LUSTRE/tfg_gw_data}"
 mkdir -p "$TFG_DATA_DIR"
 
-# $HOME quota guard (decision 006 §006.9): redirect astropy/local caches to $LUSTRE.
+# $HOME quota guard: redirect astropy/local caches to $LUSTRE.
 for d in .astropy .local; do
   src="$HOME/$d"; tgt="$LUSTRE/$d"
   if [ ! -L "$src" ]; then

@@ -2,7 +2,7 @@
 
 Used after running ``build_dataset.py --only signals`` and ``--only background`` as two
 parallel CESGA jobs. The two outputs share the same seed and segment partitioning, so
-their groups are guaranteed disjoint by construction (decision 005 reserves the
+their groups are guaranteed disjoint by construction (the generator reserves the
 background pool from the signal pool deterministically given the seed).
 
 Usage:

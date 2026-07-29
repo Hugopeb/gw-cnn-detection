@@ -1,11 +1,11 @@
-"""Qiu-2s binary CNN — decision 004.2 (v1) + decision 010 (v2 multi-detector).
+"""Qiu-2s binary CNN, multi-detector.
 
-Adapted from Qiu et al. 2023 (4-class NSBH detector) to the binary 2 s scope of this TFG.
+Adapted from Qiu et al. 2023 (4-class NSBH detector) to this binary two-detector task.
 Window 8192 samples @ 4096 Hz; output is a single logit fed to ``BCEWithLogitsLoss``.
-v2 (decision 010) feeds (B, n_detectors, 8192); the first Conv1d takes
+v2 feeds (B, n_detectors, 8192); the first Conv1d takes
 ``in_channels=n_detectors`` and the convolution mixes both channels — the
 network learns the H1+L1 coincidence prior from training data, no explicit
-coincidence filter (decision 010 Q2).
+coincidence filter.
 
 Total parameters with the v1 single-channel filters were ~1.39 M; with v2
 in_channels=2 it grows to ~1.39 M + ~512 (negligible — just the first-layer

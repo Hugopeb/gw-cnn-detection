@@ -2,7 +2,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # CESGA Slurm template — background-only dataset generation.
 #
-# Generates the 90 K background samples (50 h FAR estimation per decision 005)
+# Generates the 90 K background samples (50 h, used for FAR estimation)
 # into dataset_background.h5. Runs in parallel with build_dataset_signals.sbatch;
 # their pools are reserved disjoint deterministically given the seed.
 #
@@ -31,7 +31,7 @@ VENV="${VENV:-$REPO_ROOT/.venv}"
 export TFG_DATA_DIR="${TFG_DATA_DIR:-$LUSTRE/tfg_gw_data}"
 mkdir -p "$TFG_DATA_DIR"
 
-# $HOME quota guard (decision 006 §006.9): redirect astropy/local caches to $LUSTRE.
+# $HOME quota guard: redirect astropy/local caches to $LUSTRE.
 for d in .astropy .local; do
   src="$HOME/$d"; tgt="$LUSTRE/$d"
   if [ ! -L "$src" ]; then

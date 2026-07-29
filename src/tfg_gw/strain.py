@@ -1,4 +1,4 @@
-"""GWOSC strain fetching and good-segment selection (decision 003.2, 003.9).
+"""GWOSC strain fetching and good-segment selection.
 
 Pipeline:
   1. Pre-compute a list of CBC_CAT1 science segments minus event exclusions and segments
@@ -141,7 +141,7 @@ class GoodSegments:
     `len(detectors) > 1`, `segments` is the **intersection** of the per-detector
     CBC_CAT1 across all listed detectors, minus event exclusions — i.e. the GPS
     intervals where every detector in `detectors` is in science mode at CAT1
-    simultaneously. v2 default (decision 010): `("H1", "L1")`.
+    simultaneously. v2 default: `("H1", "L1")`.
     """
     segments: list[tuple[float, float]]
     detectors: tuple[str, ...]
@@ -216,7 +216,7 @@ def build_good_segments(
     This hits the network once per detector — call sparingly. Cache via
     `save_good_segments`. For multi-detector calls (e.g. ("H1", "L1")) the
     intersection is the GPS intervals where every detector is in CBC_CAT1
-    simultaneously; per the v2 design (decision 010) this is the canonical
+    simultaneously; per the v2 design this is the canonical
     coincident pool.
     """
     if isinstance(detectors, str):  # tolerate single-string callers
@@ -319,7 +319,7 @@ def ensure_good_segments(
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Partition for background split (decision 005): disjoint from train/val/test
+# Partition for background split: disjoint from train/val/test
 # ────────────────────────────────────────────────────────────────────────────
 
 
@@ -353,7 +353,7 @@ def reserve_background_segments(
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# GPS-uniform sub-chunk sampler (decision 003.9)
+# GPS-uniform sub-chunk sampler
 # ────────────────────────────────────────────────────────────────────────────
 
 

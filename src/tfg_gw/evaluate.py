@@ -1,6 +1,6 @@
-"""Evaluation pipeline — decision 005.
+"""Evaluation pipeline.
 
-Generates the entire deliverable block for the TFG memory:
+Generates the full set of evaluation outputs:
 - efficiency-vs-FAR curve (headline)
 - recall by SNR bucket at FAR = 1/month
 - GWTC-1 BBH recovery via sliding window
@@ -120,8 +120,7 @@ def compute_timeslide_bg_scores(
     """Time-slide background: re-pair ``H1[i]`` with ``L1[(i+k) % N]`` over ``n_slides`` offsets.
 
     Each offset is an independent accidental-coincidence realisation of the noise (the LIGO
-    time-slide analogue adapted to pre-windowed two-channel data, see
-    ``wiki/concepts/false_alarm_rate.md``). Returns ``(scores_flat, scores_by_slide)`` with
+    time-slide analogue adapted to pre-windowed two-channel data). Returns ``(scores_flat, scores_by_slide)`` with
     ``scores_by_slide`` shaped ``(n_slides, N)``. Pairs are generated on the fly — the full
     ``n_slides·N`` window tensor (~TB at K=150) is never materialised; only the two channel
     arrays (~6 GB at N=90 K) live on the device.
@@ -352,10 +351,10 @@ def _slide_event(
 ) -> RecoveryResult:
     """Download ±half_window_s around the merger on every detector, condition, slide a 2 s window.
 
-    v2 (decision 010): one fetch + condition per detector, stacked into (n_det, T).
+    v2: one fetch + condition per detector, stacked into (n_det, T).
     The sliding window batch ends up shaped (n_steps, n_det, T) — matches what the
     network sees during training, with the physical ~10 ms H1↔L1 offset already in
-    the strain (no manual alignment, decision 010 Q4).
+    the strain (no manual alignment needed).
     """
     conditioned_per_det: list[np.ndarray] = []
     for d in DETECTORS:
@@ -387,8 +386,8 @@ def _slide_event(
     best_idx = int(np.argmax(logits))
     max_score = float(logits[best_idx])
     # Peak placement during training is uniform in [PEAK_PLACEMENT_MIN, PEAK_PLACEMENT_MAX]
-    # (decision 002), so the network expects the merger at mid-jitter, not at the window
-    # centre. Reporting `WINDOW_DURATION/2.0` here biased every Δt by ≈ -0.7 s (audit F1).
+    #, so the network expects the merger at mid-jitter, not at the window
+    # centre. Reporting `WINDOW_DURATION/2.0` here biased every Δt by ≈ -0.7 s.
     target_peak_in_window_s = (PEAK_PLACEMENT_MIN + PEAK_PLACEMENT_MAX) / 2.0
     t_max_gps = (event.gps - half_window_s) + (starts[best_idx] / SAMPLE_RATE) + target_peak_in_window_s
     delta_t = float(t_max_gps - event.gps)
@@ -766,11 +765,11 @@ def evaluate(cfg: EvalConfig) -> dict:
 
 
 def parse_args() -> EvalConfig:
-    p = argparse.ArgumentParser(description="Evaluate Qiu-2s checkpoint (decision 005).")
+    p = argparse.ArgumentParser(description="Evaluate Qiu-2s checkpoint.")
     p.add_argument("--checkpoint", required=True)
     p.add_argument("--dataset", required=True)
     # Required so a bare invocation can never silently overwrite a previous run
-    # (audit 011 W3). Sbatch wrappers always pass an explicit OUT_DIR.
+    #. Sbatch wrappers always pass an explicit OUT_DIR.
     p.add_argument("--out-dir", required=True)
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--num-workers", type=int, default=4)
