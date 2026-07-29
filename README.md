@@ -121,16 +121,17 @@ for any method to find, so the per-bucket breakdown is the more honest way to re
 GW151012, GW151226 and GW170818 fall below threshold. They fail for two quite different
 reasons, and separating them says more about the model than the headline number does.
 
-### GW170818: a real event that coincidence throws away
+### GW170818: a single-detector event, which is exactly what the network rejects
 
-GW170818 arrived almost entirely in Livingston. The strain speaks for itself — the chirp is
+**GW170818 is, as far as these two detectors are concerned, a single-detector event.** It
+arrived almost entirely in Livingston, and the strain speaks for itself — the chirp is
 plainly there in L1 and indistinguishable from noise in H1, with GW150914 below for
 comparison:
 
 ![GW170818 against GW150914](results/figures/gw170818_strain.png)
 
-To this network that is, structurally, a single-detector transient: loud in one channel,
-nothing in the other. Which is precisely the pattern it was taught to reject. The same
+That is structurally identical to the glitches described above: loud in one channel,
+nothing in the other. Which is precisely the pattern the network was taught to reject. The same
 mechanism that fixed the false-alarm problem also rejects this real event, and the two are
 not separable — a coincidence requirement cannot distinguish a genuine signal that only one
 detector saw from a glitch that only one detector saw. It is a real limitation of the
