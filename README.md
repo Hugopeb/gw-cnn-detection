@@ -142,40 +142,25 @@ GW170818, which is how the LIGO–Virgo analysis recovered it.
 
 The other two are ordinary threshold misses. GW151012 has a network SNR of 10.0, the lowest
 of the ten and close to the bottom of the range the network was trained on. GW151226 has
-the lightest chirp mass of the three at 9.7 M☉ in the detector frame.
+the lightest chirp mass, 9.7 M☉ in the detector frame, and that puts it in an awkward
+corner for two reasons at once.
 
-Detectability turns out to depend on both quantities together, and the dependence is
-measurable. Fitting a logistic model to the 5 000 test signals gives
-
-```
-log-odds(detection) = 0.494 * SNR + 1.427 * ln(M_chirp)
-```
-
-Adding the mass term drops the log-loss from 1801 to 1669, so it carries real information.
-The iso-efficiency contours run diagonally: **halving the chirp mass costs roughly two units
-of SNR.** Lighter systems chirp for longer at lower amplitude, and less of that signal ends
-up inside the 30–512 Hz band the network is given.
-
-Two real events make the trade-off concrete. GW170608 has a *lighter* chirp mass than
-GW151226 — 8.5 against 9.7 M☉ — and is detected anyway, because it arrives with 1.9 more
-units of SNR. Taking the fitted model at face value, it predicts 5.7 detections out of ten
-with a 90 % interval of 3 to 8; seven were observed. There is no anomaly here to explain.
+Morphology is the first. A low chirp mass means a longer chirp at lower amplitude, so less
+of the signal falls inside the 30–512 Hz band the network is given. Measured across the
+5 000 test signals, halving the chirp mass costs roughly two units of SNR — the
+iso-efficiency contours run diagonally rather than vertically.
 
 ![Efficiency across SNR and chirp mass](results/figures/efficiency_2d.png)
 
-One thing this does suggest as an experiment. The training prior samples component masses
-uniformly in [5, 95] M☉, which leaves the low-chirp-mass rows thinly covered — 155
-injections in the cell GW151226 falls into, against more than a thousand in the
-best-covered cells:
+Coverage is the second. The prior samples component masses uniformly in [5, 95] M☉, which
+leaves the light rows thinly populated: 155 injections in the cell GW151226 falls into,
+against more than a thousand in the best-covered ones. Harder signals *and* fewer examples
+of them.
 
 ![Training coverage](results/figures/train_coverage.png)
 
-I would not read that as the cause of the miss, and the same figure shows why: GW170608 sits
-in an even thinner cell, 126 injections, and is detected. Sample count and physical
-difficulty are confounded along the mass axis — light systems are both rarer in this prior
-and intrinsically harder — and this data cannot separate them. **The way to find out is to
-retrain with a prior that samples low chirp masses more heavily and see whether the light
-rows improve.** That is the obvious next experiment and it has not been run.
+Sampling that region more heavily and retraining would be an interesting experiment, and it
+has not been run.
 
 ## Architecture and training
 
