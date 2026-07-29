@@ -1,0 +1,65 @@
+{
+  "checkpoint": "runs/20260531_123742_t4_v3_s2_full/best_val_auc.pt",
+  "dataset": "/mnt/lustre/scratch/nlsas//home/usc/fp/hpb/tfg_gw_data_v3_s2/dataset.h5",
+  "t_bg_seconds": 27000000.0,
+  "n_test_synthetic": 10000,
+  "n_signals": 5000,
+  "n_glitch_test": 2500,
+  "n_background": 90000,
+  "bg_time_slides": 150,
+  "t_bg_seconds_effective": 27000000.0,
+  "threshold_convergence": {
+    "1": 5.443380956510796,
+    "5": 5.861848185798401,
+    "20": 6.12436534028824,
+    "50": 6.019673076779915,
+    "100": 6.002074829620452,
+    "150": 6.843932086412259
+  },
+  "eval_snr_range": null,
+  "thresholds": {
+    "far_12_per_year": {
+      "threshold": 6.843932086412259,
+      "ci_low": 6.659390082138096,
+      "ci_high": 7.270066261291504,
+      "ci_median": 6.843932086412259,
+      "efficiency": 0.4702
+    },
+    "far_1_per_year": {
+      "threshold": 6.809200563400354,
+      "ci_low": 6.733966384599816,
+      "ci_high": 6.878325206925354,
+      "ci_median": 6.808167505333305,
+      "efficiency": 0.4722
+    }
+  },
+  "glitch_rejection_rate": 1.0,
+  "recall_by_bucket": {
+    "[4,6)": {
+      "n": 491,
+      "recovered": 4,
+      "recall": 0.008146639511201629
+    },
+    "[6,8)": {
+      "n": 496,
+      "recovered": 42,
+      "recall": 0.0846774193548387
+    },
+    "[8,10)": {
+      "n": 551,
+      "recovered": 169,
+      "recall": 0.30671506352087113
+    },
+    "[10,15)": {
+      "n": 1326,
+      "recovered": 953,
+      "recall": 0.7187028657616893
+    },
+    "[15,20)": {
+      "n": 1327,
+      "recovered": 1183,
+      "recall": 0.8914845516201959
+    }
+  },
+  "gwtc1_recovery": []
+}

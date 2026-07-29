@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# GWOSC download cache created by the demo
+data/
+/demo_gw150914.png
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store

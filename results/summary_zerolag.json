@@ -1,0 +1,135 @@
+{
+  "checkpoint": "runs/20260531_123742_t4_v3_s2_full/best_val_auc.pt",
+  "dataset": "/mnt/lustre/scratch/nlsas//home/usc/fp/hpb/tfg_gw_data_v3_s2/dataset.h5",
+  "t_bg_seconds": 180000.0,
+  "n_test_synthetic": 10000,
+  "n_signals": 5000,
+  "n_glitch_test": 2500,
+  "n_background": 90000,
+  "thresholds": {
+    "far_12_per_year": {
+      "threshold": 5.90280378202818,
+      "ci_low": 5.442364474170473,
+      "ci_high": 6.412538941760651,
+      "ci_median": 5.886859105787039,
+      "efficiency": 0.4988
+    },
+    "far_1_per_year": {
+      "threshold": 6.605596959374708,
+      "ci_low": 5.988408661919387,
+      "ci_high": 7.318593688844322,
+      "ci_median": 6.58540600740041,
+      "efficiency": 0.4766
+    }
+  },
+  "glitch_rejection_rate": 0.9996,
+  "recall_by_bucket": {
+    "[4,6)": {
+      "n": 491,
+      "recovered": 6,
+      "recall": 0.012219959266802444
+    },
+    "[6,8)": {
+      "n": 496,
+      "recovered": 59,
+      "recall": 0.11895161290322581
+    },
+    "[8,10)": {
+      "n": 551,
+      "recovered": 216,
+      "recall": 0.39201451905626133
+    },
+    "[10,15)": {
+      "n": 1326,
+      "recovered": 1013,
+      "recall": 0.7639517345399698
+    },
+    "[15,20)": {
+      "n": 1327,
+      "recovered": 1200,
+      "recall": 0.9042954031650339
+    }
+  },
+  "gwtc1_recovery": [
+    {
+      "name": "GW150914",
+      "rho_official": 24.0,
+      "recovered": false,
+      "max_score": 35.187904357910156,
+      "delta_t_s": 1.54736328125,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW151012",
+      "rho_official": 10.0,
+      "recovered": false,
+      "max_score": 5.757724285125732,
+      "delta_t_s": -0.05029296875,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW151226",
+      "rho_official": 13.1,
+      "recovered": false,
+      "max_score": 5.087216854095459,
+      "delta_t_s": 3.14501953125,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170104",
+      "rho_official": 13.0,
+      "recovered": true,
+      "max_score": 17.730152130126953,
+      "delta_t_s": -0.05029296875,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170608",
+      "rho_official": 15.0,
+      "recovered": true,
+      "max_score": 8.97779369354248,
+      "delta_t_s": -0.150146484375,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170729",
+      "rho_official": 10.8,
+      "recovered": false,
+      "max_score": 10.833108901977539,
+      "delta_t_s": 1.54736328125,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170809",
+      "rho_official": 12.4,
+      "recovered": true,
+      "max_score": 9.413484573364258,
+      "delta_t_s": -0.05029296875,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170814",
+      "rho_official": 17.7,
+      "recovered": false,
+      "max_score": 15.647573471069336,
+      "delta_t_s": 1.54736328125,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170818",
+      "rho_official": 11.3,
+      "recovered": false,
+      "max_score": 3.8161118030548096,
+      "delta_t_s": -0.05029296875,
+      "threshold": 5.90280378202818
+    },
+    {
+      "name": "GW170823",
+      "rho_official": 11.5,
+      "recovered": true,
+      "max_score": 12.520878791809082,
+      "delta_t_s": 0.049560546875,
+      "threshold": 5.90280378202818
+    }
+  ]
+}
