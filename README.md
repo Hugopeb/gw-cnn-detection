@@ -1,15 +1,16 @@
 # Gravitational-wave detection with a 1D CNN
 
-This is a convolutional network that finds binary-black-hole mergers in raw LIGO strain,
-without a template bank and without matched filtering. It takes two seconds of whitened
-data from Hanford and Livingston and returns a single number.
+This is a convolutional neural network that finds binary-black-hole mergers in raw LIGO strain,
+without a template bank and without matched filtering — the standard method LIGO uses. It takes
+two seconds of whitened data from Hanford and Livingston and returns a single number: how
+confident it is that a gravitational-wave event is present.
 
 I trained it on real detector noise from the O1 and O2 observing runs with simulated
-waveforms injected into it. Thresholded at twelve false alarms per year, it recovers seven
-of the ten binary-black-hole events in the GWTC-1 catalogue, GW150914 among them.
+waveforms injected into it. Thresholded at a false-alarm rate of twelve per year (FAR = 12/yr),
+it recovers 7 of the 10 binary-black-hole events in the GWTC-1 catalogue, GW150914 among them.
 
-The parts I find most worth reading are the two failure analyses: [why the first version of
-the dataset produced a network that looked good and detected badly](#why-the-first-version-didnt-work),
+The sections I find most worth reading are the two failure analyses: [why the first version of
+the dataset produced a network that looked good and detected badly](#why-the-first-dataset-didnt-work),
 and [what the three missed events have in common](#the-three-it-misses).
 
 ## See it work
@@ -35,24 +36,23 @@ verdict          DETECTED  (5.1x the threshold)
 ![GW150914 detection](results/figures/demo_gw150914.png)
 
 The chirp is visible by eye in the top panel, in both detectors, just before t = 0. The
-bottom panel is the network's output as the window slides across it.
+bottom panel is the network's output as the input window slides across it.
 
 The two symmetric peaks are not an artefact. During training the merger was always placed
-1.6–1.9 s into the 2 s window — close to the trailing edge — and time-reversal augmentation
+1.6–1.9 s into the 2 s window, close to the trailing edge, and time-reversal augmentation
 was applied with probability 0.5, which mirrors that to the leading edge. The network
 therefore learned to expect a chirp near *an* edge and never saw one in the middle. It
 fires when the window is positioned to put the merger there, and goes firmly negative when
 the merger sits dead centre. The practical consequence is worth stating plainly: this model
-detects well but localises coarsely, and the position of the peak should not be read as an
-estimate of the merger time.
+detects well but localises coarsely.
 
 ## The data
 
-Everything the network sees is real detector noise, not a Gaussian simulation. That matters
-more than it sounds: LIGO noise is full of transient artefacts, and a network trained on
-synthetic noise learns a much easier problem than the real one.
+Everything the network sees is real detector noise, not a Gaussian simulation. LIGO noise is
+full of transient artefacts, and a network trained on synthetic noise does not generalise to
+real data.
 
-Each sample is two seconds sampled at 4096 Hz from both detectors, so the input is shaped
+Each sample is two seconds sampled at 4096 Hz from both detectors (H1/L1), so the input is shaped
 `(2, 8192)`. Conditioning is whitening against the segment's own Welch PSD followed by a
 30–512 Hz bandpass. Signals are IMRPhenomD binary-black-hole waveforms with component
 masses between 5 and 95 M☉, projected through each detector's antenna pattern from an
@@ -61,25 +61,26 @@ isotropically sampled sky position. Injected SNR follows a triangular distributi
 
 The ten GWTC-1 events are excluded from the training data and used only for evaluation.
 
-## Why the first version didn't work
+## Why the first dataset didn't work
 
-The obvious way to build this dataset is with two classes: signal present in both
-detectors, versus noise in both. That version reached a validation AUC of 0.98 and was
-still a poor detector, for a reason that only becomes visible when you look at what scores
-highest on pure noise.
+The first dataset had two classes: a signal present in both detectors (class 1), and pure
+noise in both (class 0). It reached a validation AUC of 0.98 and it was still a bad detector.
 
-The loudest false alarms were all **glitches in a single detector**. One scored 92.85, with
+The problem shows up as soon as you look at what scores highest on pure noise. The loudest
+false alarms were all **glitches in a single detector**. One scored 92.85, with
 `max|H1| = 55.4` against `max|L1| = 1.8`: a violent transient in Hanford and essentially
-nothing in Livingston. A real gravitational wave has to appear in both detectors, so a
-single-detector transient is exactly what coincidence between them is supposed to throw
-away. But nothing in that training set ever taught the network as much. Given only "loud in
-both" and "quiet in both" to tell apart, the shortcut *loud means signal* separates the
-training data perfectly, and the network had no reason to learn anything better.
+nothing in Livingston.
 
-So the fix was to supply the missing case: a chirp injected into **one detector only**, with
-pure noise in the other, labelled negative. The task stays binary, and the composition
-becomes 50 % signal, 25 % noise, 25 % single-detector glitch. Nothing about the
-architecture, the optimiser or the training loop changed.
+A real gravitational wave has to appear in both detectors, so a single-detector transient is
+exactly what a coincidence test is supposed to throw away. But the training set never showed
+the network one. Given only "loud in both" and "quiet in both" to tell apart, the network
+could separate the two classes perfectly by learning *loud means signal*, and it had no
+reason to learn anything harder.
+
+The fix was to add the missing case: a chirp injected into **one detector only**, with pure
+noise in the other, labelled negative. The task stays binary, and the composition becomes
+50 % signal, 25 % noise, 25 % single-detector glitch. Nothing about the architecture, the
+optimiser or the training loop changed.
 
 ![Anatomy of the three sample types](results/figures/sample_anatomy.png)
 
@@ -159,8 +160,8 @@ of them.
 
 ![Training coverage](results/figures/train_coverage.png)
 
-Sampling that region more heavily and retraining would be an interesting experiment, and it
-has not been run.
+Sampling that region more heavily and retraining would be an interesting experiment that
+has not yet been run.
 
 ## Architecture and training
 
@@ -201,17 +202,13 @@ environment, including the CUDA build of PyTorch.
 
 The scope was kept deliberately narrow so that every stage could be validated end to end:
 
-- **Binary black holes only.** Neutron-star mergers need tidal waveforms and a longer
+- **Binary black holes only**: Neutron-star mergers need tidal waveforms and a longer
   window.
-- **O1 and O2**, the runs containing the ten classic GWTC-1 events.
-- **Two detectors.** No Virgo — with the consequence for GW170818 described above.
-- **No matched-filter baseline.** The network is evaluated on its own terms, by efficiency
+- **O1 and O2**: The runs containing the ten classic GWTC-1 events.
+- **Two detectors**: No Virgo — with the consequence for GW170818 described above.
+- **No matched-filter baseline**: The network is evaluated on its own terms, by efficiency
   at a fixed false-alarm rate and by real-event recovery, not against the production LIGO
-  pipelines.
-- **CAT1 data-quality vetoes only.** Stricter vetoes would remove more of the glitches that
-  survive into the background.
-- Detection is by score amplitude alone; as shown in the demo, merger-time localisation is
-  coarse.
+  pipelines. Benchmarking it against a matched-filter search is left for future work.
 
 ## Data credits and licence
 
