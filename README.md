@@ -13,6 +13,10 @@ The sections I find most worth reading are the two failure analyses: [why the fi
 the dataset produced a network that looked good and detected badly](#why-the-first-dataset-didnt-work),
 and [what the three missed events have in common](#the-three-it-misses).
 
+This is the code behind my undergraduate thesis in physics at the Universidade de Santiago
+de Compostela (2026), supervised by José D. Edelstein. The full write-up, in Spanish, is in
+[`docs/MemoriaTFG.pdf`](docs/MemoriaTFG.pdf).
+
 ## See it work
 
 ```bash
@@ -179,6 +183,7 @@ are in [`slurm/`](slurm/).
 
 ```
 demo.py            Detect GW150914 from GWOSC (start here)
+docs/              The thesis (in Spanish)
 src/tfg_gw/        The pipeline: strain fetching, waveform generation, injection,
                    conditioning, dataset assembly, model, training, evaluation
 tools/             Dataset merge, and a 16-check dataset validation suite
@@ -223,5 +228,5 @@ the U.S. National Science Foundation.
 - Qiu et al., *Deep learning detection of gravitational waves from neutron star–black hole
   mergers* (2023), the architecture this network is adapted from
 
-Code released under the MIT licence — see [`LICENSE`](LICENSE). Written as an undergraduate
-final-year physics project.
+Code released under the MIT licence — see [`LICENSE`](LICENSE). The thesis in
+[`docs/`](docs/) is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
