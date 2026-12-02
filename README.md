@@ -23,7 +23,7 @@ recovers 7 of the 10 binary-black-hole events in the GWTC-1 catalogue.
 | 3. Detector noise and the detection problem | 11 | Statistics of the noise, spectral density estimation, LIGO noise and whitening |
 | 4. Methodology | 16 | Building the dataset, conditioning the signal, the network and its training |
 | 5. Results | 22 | Detection efficiency and recovery of the real GWTC-1 events |
-| 6. Conclusions and future work | 24 | |
+| 6. Conclusions and future work | 24 | What the network achieves, where it falls short, and next steps: spin, neutron-star mergers, the O3 and O4 runs and new architectures |
 
 ![GWTC-1 events](results/figures/gwtc1_scatter.png)
 
