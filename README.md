@@ -3,7 +3,7 @@
 **Undergraduate thesis in Physics · Hugo Pereira Brea · Universidade de Santiago de Compostela, 2026**<br>
 Supervised by José D. Edelstein
 
-<a href="TFG_Hugo_Pereira_Brea.pdf"><img src="docs/cover.png" alt="Cover of the thesis" width="260" align="right"></a>
+<a href="TFG_Hugo_Pereira_Brea.pdf"><img src="docs/cover.png" alt="Cover of the thesis" width="200" align="right"></a>
 
 ### 📄 [Read the thesis (PDF, 28 pages, in Spanish)](TFG_Hugo_Pereira_Brea.pdf)
 
@@ -14,6 +14,8 @@ expensive method that compares candidate signals against an extensive template b
 thesis explores a deep-learning alternative: a convolutional neural network that detects
 binary-black-hole mergers in real LIGO noise. At a false-alarm rate of 12 per year, it
 recovers 7 of the 10 binary-black-hole events in the GWTC-1 catalogue.
+
+<br clear="right">
 
 ## What's in the thesis
 
